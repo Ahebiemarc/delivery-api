@@ -1,26 +1,47 @@
 {
   "name": "delivery-api",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "API robuste pour une application de livraison de colis.",
+  "main": "dist/index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "dev": "nodemon"
+    "dev": "nodemon",
+    "start": "node dist/index.js",
+    "prisma-push": "npx prisma db push",
+    "prisma-pull": "npx prisma pull",
+    "prisma-studio": "npx prisma studio",
+    "prisma-generate": "npx prisma generate"
   },
-  "keywords": [],
+  "keywords": [
+    "delivery",
+    "api",
+    "express",
+    "typescript",
+    "prisma",
+    "socket.io"
+  ],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
   "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.3",
+    "@types/jsonwebtoken": "^9.0.10",
     "dotenv": "^17.2.2",
     "nodemon": "^3.1.10",
+    "prisma": "^6.16.2",
     "ts-node": "^10.9.2",
     "typescript": "^5.9.2"
   },
   "dependencies": {
+    "@prisma/client": "^6.16.2",
+    "bcryptjs": "^3.0.2",
     "cors": "^2.8.5",
-    "express": "^5.1.0"
+    "express": "^5.1.0",
+    "express-validator": "^7.2.1",
+    "jsonwebtoken": "^9.0.2",
+    "redis": "^5.8.2",
+    "socket.io": "^4.8.1"
   }
 }

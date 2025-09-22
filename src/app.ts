@@ -1,55 +1,32 @@
 import express from 'express';
-import cors from 'cors'
+import cors from 'cors';
+import dotenv from 'dotenv';
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+// Import des routes (à créer)
+import authRoutes from './routes/auth.route';
+// import orderRoutes from './routes/order.route';
+dotenv.config();
 
 const app = express();
 
-
-const allowedOrigins = [
-  'http://localhost:5174',          // Vite (web)
-  'http://10.0.2.2:5001',
-   '192.168.1.126:8081',
-   'http://localhost:8081'
-];
-
-// Middleware CORS dynamique
-app.use(cors({
-  origin: (origin:any, callback:any) => {
-    if (!origin) return callback(null, true); // Autorise les requêtes sans origin (ex. Postman)
-    if (allowedOrigins.includes(origin)) {
-      return callback(null, true);
-    } else {
-      return callback(new Error('Not allowed by CORS'));
-    }
-  },
-  credentials: true
-}));
-
+// Middlewares
+app.use(cors());
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 
+// Route de test
+app.get('/api/health', (req, res) => {
+  res.status(200).json({ status: 'API is running' });
+});
 
+// Utilisation des routes
+app.use('/api/auth', authRoutes);
+// app.use('/api/orders', orderRoutes);
 
-
-
+// Gestionnaire d'erreurs (simple)
+app.use((err: Error, req: express.Request, res: express.Response, next: express.NextFunction) => {
+    console.error(err.stack);
+    res.status(500).send('Something broke!');
+});
 
 export default app;
-
-
-
-
-
-
-

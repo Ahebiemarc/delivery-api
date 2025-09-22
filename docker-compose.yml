@@ -1,0 +1,44 @@
+# Fichier docker-compose.yml
+# Pour lancer l'environnement, exécutez : docker-compose up -d
+
+version: '3.8'
+
+services:
+  # Base de données PostgreSQL avec l'extension PostGIS
+  postgres-db:
+    image: postgis/postgis:13-3.1 # Image incluant PostgreSQL et PostGIS
+    container_name: delivery_db
+    restart: always
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: delivery_app
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U user -d delivery_app"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Cache Redis pour les données temps-réel
+  redis-cache:
+    image: redis:6.2-alpine
+    container_name: delivery_cache
+    restart: always
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:
+  redis_data:
+# Fin du fichier docker-compose.yml

@@ -1,0 +1,199 @@
+
+
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+  previewFeatures = ["postgresqlExtensions"]
+
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  extensions = [postgis]
+}
+
+// Modèle de base pour tous les utilisateurs
+model User {
+  id              String   @id @default(uuid())
+  nom             String
+  email           String   @unique
+  motDePasseHash  String
+  telephone       String   @unique
+  role            UserRole
+  dateCreation    DateTime @default(now())
+
+  // Relations
+  expediteurProfile   Expediteur?
+  livreurProfile      Livreur?
+  administrateur Administrateur?
+  commandesPassees    Commande[]  @relation("ExpediteurCommandes")
+  commandesEffectuees Commande[]  @relation("LivreurCommandes")
+  notationsDonnees    Notation[]  @relation("ExpediteurNotations")
+
+  @@map("users")
+}
+
+// Profil spécifique pour un expéditeur
+model Expediteur {
+  id                String @id @default(uuid())
+  userId            String @unique
+  user              User   @relation(fields: [userId], references: [id])
+  adressesEnregistrees Json[] // Stocker une liste d'adresses en JSON
+
+  @@map("expediteurs")
+}
+
+// Profil spécifique pour un livreur
+model Livreur {
+  id          String        @id @default(uuid())
+  userId      String        @unique
+  user        User          @relation(fields: [userId], references: [id])
+  statut      LivreurStatus @default(HORS_LIGNE)
+  noteMoyenne Float         @default(0)
+  vehiculeId  String?
+  vehicule    Vehicule?     @relation(fields: [vehiculeId], references: [id])
+  
+  position    Unsupported("geometry")?
+
+
+  notationsRecues Notation[] @relation("LivreurNotations")
+
+  @@map("livreurs")
+}
+
+// =========================
+// ADMINISTRATEUR
+// =========================
+model Administrateur {
+  id     String @id @default(uuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id])
+
+  @@map("administrateur")
+}
+
+model Commande {
+  id                     String      @id @default(uuid())
+  statut                 OrderStatus @default(EN_ATTENTE)
+  detailsColis           String
+  poidsKg                Float?
+  dimensions             String?     // ex: "20x30x10"
+  heureCreation          DateTime    @default(now())
+  heureLivraisonEstimee  DateTime?
+  preuveLivraisonUrl     String?
+
+  // Adresses (intégrées pour la simplicité)
+  adresseDepartRue       String
+  adresseDepartVille     String
+  adresseDepartCodePostal String
+  adresseDepartDetails   String?
+  // Coordonnées GPS du départ
+  // Adresses PostGIS
+  adresseDepart   Unsupported("geometry") 
+  // Coordonnées GPS de l'arrivée
+  adresseArrivee  Unsupported("geometry") 
+
+  adresseArriveeRue      String
+  adresseArriveeVille    String
+  adresseArriveeCodePostal String
+  adresseArriveeDetails  String?
+
+  // Infos destinataire
+  nomDestinataire        String
+  telephoneDestinataire  String
+
+  // Relations
+  expediteurId String
+  expediteur   User     @relation("ExpediteurCommandes", fields: [expediteurId], references: [id])
+
+  livreurId String?
+  livreur   User?    @relation("LivreurCommandes", fields: [livreurId], references: [id])
+
+  paiementId String?
+  paiement   Paiement?
+
+  notationId String?
+  notation   Notation?
+
+  @@map("commandes")
+}
+
+model Paiement {
+  id            String         @id @default(uuid())
+  montant       Float
+  statut        PaymentStatus  @default(EN_ATTENTE)
+  methode       PaymentMethod
+  idTransaction String?        // ID retourné par le service de paiement (Stripe, etc.)
+  datePaiement  DateTime?
+  commandeId    String         @unique
+  commande      Commande       @relation(fields: [commandeId], references: [id])
+
+  @@map("paiements")
+}
+
+model Notation {
+  id           String   @id @default(uuid())
+  note         Int      // de 1 à 5
+  commentaire  String?
+  dateNotation DateTime @default(now())
+
+  // Relations
+  expediteurId String
+  expediteur   User     @relation("ExpediteurNotations", fields: [expediteurId], references: [id])
+
+  livreurId String
+  livreur   Livreur  @relation("LivreurNotations", fields: [livreurId], references: [id])
+  
+  commandeId   String   @unique
+  commande     Commande @relation(fields: [commandeId], references: [id])
+
+  @@map("notations")
+}
+
+model Vehicule {
+  id              String   @id @default(uuid())
+  type            String   // ex: "Moto", "Vélo"
+  immatriculation String   @unique
+  marque          String
+  livreurs        Livreur[]
+
+  @@map("vehicules")
+}
+
+
+// Enumérations
+enum UserRole {
+  EXPEDITEUR
+  LIVREUR
+  ADMINISTRATEUR
+}
+
+enum OrderStatus {
+  EN_ATTENTE
+  ACCEPTEE
+  EN_COURS_DE_COLLECTE
+  EN_COURS_DE_LIVRAISON
+  LIVREE
+  ANNULEE
+}
+
+enum LivreurStatus {
+  DISPONIBLE
+  EN_COURSE
+  HORS_LIGNE
+}
+
+enum PaymentStatus {
+  EN_ATTENTE
+  REUSSI
+  ECHOUE
+}
+
+enum PaymentMethod {
+  CARTE_BANCAIRE
+  MOBILE_MONEY
+  CASH
+}

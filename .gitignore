@@ -4,3 +4,7 @@ dist/
 .DS_Store
 coverage/
 .vscode/
+
+/prisma/generated/prisma
+
+/generated/prisma
