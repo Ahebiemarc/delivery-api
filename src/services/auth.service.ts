@@ -34,6 +34,8 @@ export const registerUser = async (data: any) => {
         await prisma.expediteur.create({ data: { userId: user.id } });
     } else if (role === UserRole.LIVREUR) {
         await prisma.livreur.create({ data: { userId: user.id } });
+    }else if (role === UserRole.ADMINISTRATEUR) {
+        await prisma.administrateur.create({ data: { userId: user.id } });
     }
 
     const token = createToken(user.id, user.role);

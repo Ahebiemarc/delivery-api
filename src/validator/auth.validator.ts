@@ -6,5 +6,5 @@ export const validateRegister = [
     body('motDePasse').isLength({ min: 6 }).withMessage('Le mot de passe doit contenir au moins 6 caractères.'),
     body('nom').notEmpty().withMessage('Le nom est requis.'),
     body('telephone').notEmpty().withMessage('Le téléphone est requis.'),
-    body('role').isIn([UserRole.EXPEDITEUR, UserRole.LIVREUR, UserRole.LIVREUR]).withMessage('Le rôle est inconnu.'),
+    body('role').isIn([UserRole.EXPEDITEUR, UserRole.LIVREUR, UserRole.ADMINISTRATEUR]).withMessage('Le rôle est inconnu.'),
 ];
