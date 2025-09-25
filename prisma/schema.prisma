@@ -56,7 +56,7 @@ model Livreur {
   vehiculeId  String?
   vehicule    Vehicule?     @relation(fields: [vehiculeId], references: [id])
   
-  position    Unsupported("geometry")?
+  position    Unsupported("geography(Point, 4326)")?
 
 
   notationsRecues Notation[] @relation("LivreurNotations")
@@ -92,9 +92,9 @@ model Commande {
   adresseDepartDetails   String?
   // Coordonnées GPS du départ
   // Adresses PostGIS
-  adresseDepart   Unsupported("geometry")?
+  adresseDepart   Unsupported("geography(Point, 4326)")?
   // Coordonnées GPS de l'arrivée
-  adresseArrivee  Unsupported("geometry")?
+  adresseArrivee  Unsupported("geography(Point, 4326)")?
 
   adresseArriveeRue      String
   adresseArriveeVille    String

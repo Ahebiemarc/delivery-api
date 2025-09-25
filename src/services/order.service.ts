@@ -22,7 +22,7 @@ export async function findAllLivreursNearby(lat: number, lng: number, radiusKm: 
     JOIN "users" u ON u.id = l."userId"
     WHERE ST_DWithin(
       l."position",
-      ST_SetSRID(ST_MakePoint(${lng}, ${lat}), 4326),
+      ST_SetSRID(ST_MakePoint(${lng}, ${lat}), 4326)::geography,
       ${radiusMeters}
     )
   `);
