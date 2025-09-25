@@ -92,9 +92,9 @@ model Commande {
   adresseDepartDetails   String?
   // Coordonnées GPS du départ
   // Adresses PostGIS
-  adresseDepart   Unsupported("geometry") 
+  adresseDepart   Unsupported("geometry")?
   // Coordonnées GPS de l'arrivée
-  adresseArrivee  Unsupported("geometry") 
+  adresseArrivee  Unsupported("geometry")?
 
   adresseArriveeRue      String
   adresseArriveeVille    String

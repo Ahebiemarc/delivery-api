@@ -1,7 +1,7 @@
 import http from 'http';
 import { Server as SocketIOServer } from 'socket.io';
 import app from './app'; // Import de l'application Express
-import { configureSocket } from './socket.io/socketIO';
+import { configureSocket } from './socket/socketIO';
 import prisma from './lib/prisma';
 
 const PORT = process.env.PORT || 3000;
