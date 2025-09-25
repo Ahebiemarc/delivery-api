@@ -5,6 +5,8 @@ import dotenv from 'dotenv';
 // Import des routes (à créer)
 import authRoutes from './routes/auth.route';
 import orderRoutes from './routes/order.route';
+import driverRoutes from './routes/driver.route';
+import adminRoutes from './routes/admin.route';
 dotenv.config();
 
 const app = express();
@@ -22,6 +24,8 @@ app.get('/api/health', (req, res) => {
 // Utilisation des routes
 app.use('/api/auth', authRoutes);
 app.use('/api/orders', orderRoutes);
+app.use('/api/driver', driverRoutes);
+app.use('/api/admin', adminRoutes);
 
 // Gestionnaire d'erreurs (simple)
 app.use((err: Error, req: express.Request, res: express.Response, next: express.NextFunction) => {
